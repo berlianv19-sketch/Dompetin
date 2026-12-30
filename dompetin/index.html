@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Dompetin — Pencatat Pengeluaran</title>
+  <meta name="description" content="Catat pemasukan & pengeluaran pribadi. Cepat, offline, tanpa akun." />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="brand-mark">D</span>
+        <span class="brand-name">Dompetin</span>
+      </div>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Ganti tema">🌙</button>
+    </div>
+    <div class="month-nav">
+      <button id="prevMonth" class="icon-btn sm" type="button" aria-label="Bulan sebelumnya">‹</button>
+      <span id="monthLabel" class="month-label">—</span>
+      <button id="nextMonth" class="icon-btn sm" type="button" aria-label="Bulan berikutnya">›</button>
+    </div>
+  </header>
+
+  <main class="views">
+    <!-- ================= BERANDA ================= -->
+    <section id="view-home" class="view is-active">
+      <div class="hero card">
+        <p class="hero-label">Sisa uang bulan ini</p>
+        <p class="hero-value" id="heroBalance">Rp 0</p>
+        <div class="hero-row">
+          <div class="hero-chip in">
+            <span class="dot"></span>
+            <span class="k">Masuk</span>
+            <strong id="sumIncome">Rp 0</strong>
+          </div>
+          <div class="hero-chip out">
+            <span class="dot"></span>
+            <span class="k">Keluar</span>
+            <strong id="sumExpense">Rp 0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card budget" id="budgetBox" hidden>
+        <div class="budget-head">
+          <span>Anggaran bulanan</span>
+          <strong id="budgetPct">0%</strong>
+        </div>
+        <div class="progress"><div class="progress-bar" id="budgetBar"></div></div>
+        <p class="budget-info" id="budgetInfo">—</p>
+      </div>
+
+      <div class="list-head">
+        <h2>Riwayat</h2>
+        <span class="muted" id="sumCount">0 transaksi</span>
+      </div>
+
+      <div class="search-wrap">
+        <input id="searchInput" type="search" placeholder="Cari kategori atau catatan…" aria-label="Cari transaksi" />
+      </div>
+
+      <div id="txList" class="tx-list"></div>
+      <p id="txEmpty" class="empty" hidden>Belum ada transaksi di bulan ini.<br><span class="muted">Tekan tombol + untuk mencatat.</span></p>
+    </section>
+
+    <!-- ================= LAPORAN ================= -->
+    <section id="view-report" class="view">
+      <div class="stat-grid">
+        <div class="stat card">
+          <span class="stat-label">Pemasukan</span>
+          <strong class="stat-value in" id="repIncome">Rp 0</strong>
+        </div>
+        <div class="stat card">
+          <span class="stat-label">Pengeluaran</span>
+          <strong class="stat-value out" id="repExpense">Rp 0</strong>
+        </div>
+        <div class="stat card">
+          <span class="stat-label">Selisih</span>
+          <strong class="stat-value" id="repNet">Rp 0</strong>
+        </div>
+        <div class="stat card">
+          <span class="stat-label">Rata-rata / hari</span>
+          <strong class="stat-value" id="repAvg">Rp 0</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <h2>Tren 6 bulan</h2>
+          <div class="legend">
+            <span><i class="dot in"></i>Masuk</span>
+            <span><i class="dot out"></i>Keluar</span>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="trendChart" class="chart" aria-label="Grafik tren 6 bulan" role="img"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>Pengeluaran per kategori</h2></div>
+        <div id="repCatList" class="cat-bars"></div>
+      </div>
+    </section>
+
+    <!-- ================= PENGATURAN ================= -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <div class="section-title"><h2>Anggaran bulanan</h2></div>
+        <label class="field">
+          <span>Batas pengeluaran per bulan</span>
+          <div class="amount-input"><span>Rp</span><input id="budgetInput" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
+        </label>
+        <div class="row">
+          <button id="btnSaveBudget" class="btn primary" type="button">Simpan anggaran</button>
+          <span class="hint" id="budgetHint">Belum diatur</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>Kategori pengeluaran</h2></div>
+        <ul id="catListExpense" class="cat-list"></ul>
+        <div class="add-cat">
+          <input id="catInputExpense" type="text" maxlength="28" placeholder="Kategori baru…" />
+          <button id="catBtnExpense" class="btn ghost" type="button">Tambah</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>Kategori pemasukan</h2></div>
+        <ul id="catListIncome" class="cat-list"></ul>
+        <div class="add-cat">
+          <input id="catInputIncome" type="text" maxlength="28" placeholder="Kategori baru…" />
+          <button id="catBtnIncome" class="btn ghost" type="button">Tambah</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h2>Data & cadangan</h2></div>
+        <div class="data-grid">
+          <button id="btnExportCsv" class="btn ghost" type="button">Ekspor CSV</button>
+          <button id="btnBackup" class="btn ghost" type="button">Backup JSON</button>
+          <button id="btnImport" class="btn ghost" type="button">Pulihkan JSON</button>
+          <button id="btnReset" class="btn danger ghost" type="button">Hapus semua data</button>
+        </div>
+        <input id="importFile" type="file" accept="application/json,.json" hidden />
+        <p class="hint">Semua data tersimpan lokal di perangkat ini. Tidak ada server, tidak ada akun.</p>
+      </div>
+
+      <p class="version">Dompetin v1.0.0 · Offline-first PWA</p>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navigasi utama">
+    <button class="nav-btn is-active" data-view="home" type="button"><span class="nav-ico">🏠</span>Beranda</button>
+    <button class="nav-btn" data-view="report" type="button"><span class="nav-ico">📊</span>Laporan</button>
+    <button class="nav-btn" data-view="settings" type="button"><span class="nav-ico">⚙️</span>Atur</button>
+  </nav>
+
+  <button id="fabAdd" class="fab" type="button" aria-label="Tambah transaksi">+</button>
+
+  <div id="sheetBackdrop" class="sheet-backdrop"></div>
+
+  <section id="sheetAdd" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle"></div>
+    <header class="sheet-head">
+      <h2 id="sheetTitle">Catat Transaksi</h2>
+      <button id="sheetClose" class="icon-btn sm" type="button" aria-label="Tutup">✕</button>
+    </header>
+
+    <div class="seg" id="typeToggle">
+      <button type="button" class="seg-btn is-active" data-type="expense">Pengeluaran</button>
+      <button type="button" class="seg-btn" data-type="income">Pemasukan</button>
+    </div>
+
+    <label class="field">
+      <span>Nominal</span>
+      <div class="amount-input"><span>Rp</span><input id="txAmount" inputmode="numeric" autocomplete="off" placeholder="0" /></div>
+    </label>
+
+    <div class="field">
+      <span>Kategori</span>
+      <div id="catChips" class="chips"></div>
+    </div>
+
+    <div class="field-row">
+      <label class="field">
+        <span>Tanggal</span>
+        <input id="txDate" type="date" />
+      </label>
+      <label class="field">
+        <span>Catatan (opsional)</span>
+        <input id="txNote" type="text" maxlength="80" placeholder="mis. makan siang" />
+      </label>
+    </div>
+
+    <div class="sheet-actions">
+      <button id="btnDelete" class="btn danger" type="button" hidden>Hapus</button>
+      <button id="btnSave" class="btn primary" type="button" disabled>Simpan</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="js/utils.js" defer></script>
+<script src="js/storage.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
