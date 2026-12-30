@@ -1,0 +1,17 @@
+{
+  "name": "Dompetin — Pencatat Pengeluaran",
+  "short_name": "Dompetin",
+  "description": "Catat pemasukan dan pengeluaran pribadi. Cepat, offline, tanpa akun.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "lang": "id",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
